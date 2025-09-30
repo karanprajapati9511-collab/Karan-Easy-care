@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>EasyCare</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f0f8ff; }
+    h1 { color: teal; text-align: center; }
+    input, select, button { width: 100%; padding: 12px; margin: 8px 0; box-sizing: border-box; }
+    button { background-color: teal; color: white; border: none; cursor: pointer; }
+    button:hover { background-color: #006666; }
+    .message { text-align: center; color: green; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>EasyCare - Book Domestic Services</h1>
+
+  <input id="name" placeholder="Your Name" />
+  <select id="service">
+    <option value="">Select Service</option>
+    <option value="Laundry">Laundry</option>
+    <option value="Cleaning">Cleaning</option>
+    <option value="Guard">Guard</option>
+  </select>
+  <button onclick="bookService()">Book Now</button>
+  <p class="message" id="msg"></p>
+
+  <script>
+    const db = firebase.firestore();
+
+    function bookService() {
+      const name = document.getElementById('name').value.trim();
+      const service = document.getElementById('service').value;
+
+      if(name === "" || service === "") {
+        alert("Please enter your name and select a service!");
+        return;
+      }
+
+      db.collection('bookings').add({
+        name: name,
+        service: service,
+        status: 'requested',
+        createdAt: new Date()
+      }).then(() => {
+        document.getElementById('msg').innerText = "Booking Successful!";
+        document.getElementById('name').value = '';
+        document.getElementById('service').value = '';
+      }).catch((error) => {
+        alert("Error: " + error.message);
+      });
+    }
+  </script>
+</body>
+</html>
